@@ -1,0 +1,714 @@
+/* Escape from Tarkov – trader UI style */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Rajdhani', 'Share Tech Mono', sans-serif;
+    background: transparent;
+    color: #d8dcde;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    font-weight: 500;
+    font-size: 18px;
+}
+
+.container.eft-layout {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0c0c0d;
+    flex-direction: row;
+    z-index: 1000;
+}
+.container.eft-layout::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+/* —— Sidebar: contacts —— */
+.eft-sidebar {
+    width: 140px;
+    min-width: 140px;
+    background: #111214;
+    border-right: 1px solid #25282c;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+.eft-sidebar-head {
+    padding: 16px;
+    border-bottom: 1px solid #25282c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.eft-sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #6a6d72;
+    letter-spacing: 0.15em;
+}
+.eft-btn-close {
+    width: 42px;
+    height: 42px;
+    background: #1a1c1e;
+    border: 1px solid #25282c;
+    color: #6a6d72;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+.eft-btn-close:hover { color: #c9a227; border-color: #3d3820; }
+.eft-trader-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Trader item in sidebar – larger for readability */
+.trader-item {
+    padding: 20px 14px;
+    background: #16181b;
+    border: 1px solid #1e2124;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.12s, background 0.12s;
+}
+.trader-item:hover {
+    background: #1a1d20;
+    border-color: #2a2e32;
+}
+.trader-item.active {
+    background: #1e1b14;
+    border-color: #c9a227;
+    box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.25);
+}
+.trader-item--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: not-allowed;
+    filter: grayscale(0.85);
+}
+.trader-item--disabled .trader-info h3,
+.trader-item--disabled .trader-info p {
+    color: #5a5d62 !important;
+}
+.trader-icon {
+    width: 68px;
+    height: 68px;
+    background: #1a1c1e;
+    border: 1px solid #25282c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: #5a5d62;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.trader-icon--portrait {
+    padding: 0;
+    position: relative;
+}
+.trader-sidebar-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.trader-icon-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.trader-item.active .trader-icon { color: #c9a227; }
+.trader-item.active .trader-sidebar-portrait { border: 1px solid rgba(201, 162, 39, 0.5); box-sizing: border-box; }
+.trader-info h3 { font-size: 18px; color: #8a8d92; font-weight: 600; text-align: center; }
+.trader-info p { display: none; }
+
+/* —— Main area —— */
+.eft-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* Inline player stats (in trader row, after top bar removed) */
+.eft-player-stats-inline {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #a0a4a8;
+}
+.eft-player-stats-inline .eft-stat { font-family: 'Share Tech Mono', monospace; }
+.eft-player-stats-inline .eft-stat-label { color: #7a9e3a; margin-right: 4px; }
+.eft-player-stats-inline .eft-stat.attitude { color: #6a6d72; }
+.eft-player-stats-inline .eft-stat.spent { color: #5a5d62; }
+
+/* Trader row: portrait + name + loyalty tiers */
+.eft-trader-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 24px;
+    background: #111214;
+    border-bottom: 1px solid #25282c;
+}
+.eft-trader-portrait-wrap {
+    flex-shrink: 0;
+    width: 100px;
+    height: 100px;
+    background: #16181b;
+    border: 1px solid #25282c;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.eft-trader-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.eft-trader-portrait:not([src]),
+.eft-trader-portrait[src=""] {
+    opacity: 0.35;
+}
+.eft-trader-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #c9a227;
+    letter-spacing: 0.06em;
+}
+.eft-trader-desc { font-size: 15px; color: #5a5d62; margin-top: 4px; }
+.eft-loyalty-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.eft-loyalty-tiers-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.eft-loyalty-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #6a6d72;
+    text-transform: uppercase;
+}
+.eft-loyalty-tiers { display: flex; gap: 4px; }
+.eft-tier {
+    width: 44px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #808488;
+    background: #16181b;
+    border: 1px solid #1e2124;
+}
+.eft-tier.active {
+    color: #c9a227;
+    border-color: #3d3820;
+    background: #1a1810;
+}
+.eft-rep-bar-wrap { display: flex; align-items: center; gap: 12px; }
+.eft-rep-bar {
+    width: 160px;
+    height: 10px;
+    background: #16181b;
+    border: 1px solid #1e2124;
+    overflow: hidden;
+}
+.eft-rep-fill {
+    height: 100%;
+    background: #5a4a2a;
+    transition: width 0.2s;
+}
+.eft-rep-text { font-size: 15px; color: #a0a4a8; font-family: 'Share Tech Mono', monospace; }
+
+/* BUY / SELL / DEAL */
+.eft-actions {
+    display: flex;
+    padding: 0 24px;
+    gap: 8px;
+    background: #0f1012;
+    border-bottom: 1px solid #25282c;
+}
+.eft-action-btn {
+    padding: 16px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #a0a4a8;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: -1px;
+    transition: color 0.12s, border-color 0.12s;
+}
+.eft-action-btn:hover { color: #9a9da2; }
+.eft-action-btn.active {
+    color: #7a9e3a;
+    border-bottom-color: #7a9e3a;
+}
+
+/* Tip bar – bottom of main (EFT-style) */
+.eft-tip-bar {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #909498;
+    background: linear-gradient(180deg, transparent 0%, rgba(18, 20, 22, 0.95) 20%);
+    border-top: 1px solid #25282c;
+    letter-spacing: 0.02em;
+}
+.eft-tip-bar:empty { display: none; }
+
+/* Content: SHOWCASE + STASH */
+.eft-content-wrap {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+}
+.eft-showcase-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #0c0c0d;
+    border-right: 1px solid #25282c;
+}
+.eft-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: #111214;
+    border-bottom: 1px solid #25282c;
+}
+.eft-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #a8acb0;
+    letter-spacing: 0.15em;
+}
+.eft-panel-actions { display: flex; align-items: center; gap: 16px; }
+.eft-refresh { font-size: 15px; color: #909498; }
+.eft-search-wrap { position: relative; }
+.eft-search {
+    width: 220px;
+    padding: 10px 14px 10px 36px;
+    font-size: 15px;
+    background: #16181b;
+    border: 1px solid #1e2124;
+    color: #b8b8b8;
+    font-family: inherit;
+}
+.eft-search::placeholder { color: #707478; }
+.eft-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #808488;
+}
+
+/* Item grids – EFT slot style */
+.eft-items-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 14px;
+    align-content: start;
+}
+.eft-stash-section {
+    width: 340px;
+    min-width: 340px;
+    display: flex;
+    flex-direction: column;
+    background: #0f1012;
+}
+.eft-stash-section .eft-panel-head { padding: 14px 16px; }
+.eft-stash-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    align-content: start;
+}
+.item-card--stash {
+    cursor: default;
+    padding: 10px;
+}
+.item-card--stash .item-image-wrap { width: 52px; height: 52px; }
+.item-card--stash .item-name { font-size: 15px; color: #d8dcde; font-weight: 600; }
+.item-card--stash .item-price { font-size: 15px; color: #a8acb0; font-weight: 600; }
+
+/* Item card – EFT slot */
+.item-card {
+    background: #141618;
+    border: 1px solid #1e2124;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.12s, box-shadow 0.12s;
+}
+.item-card:hover {
+    border-color: #2a3020;
+    box-shadow: inset 0 0 0 1px rgba(122, 158, 58, 0.2);
+}
+.item-card--locked {
+    opacity: 0.6;
+    pointer-events: none;
+}
+.item-card--locked .item-name,
+.item-card--locked .item-price { color: #909498; }
+.item-card--locked .item-image-wrap { filter: grayscale(0.9); }
+
+/* Lock icon + level (EFT style) */
+.item-card__lock {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a1c1e;
+    border: 1px solid #25282c;
+    color: #b0b4b8;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 1;
+}
+.item-card__lock i { font-size: 14px; margin-right: 2px; }
+
+.item-image-wrap {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f1012;
+    border: 1px solid #1e2124;
+    overflow: hidden;
+}
+.item-image { width: 100%; height: 100%; object-fit: contain; }
+.item-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2a2c2e;
+    font-size: 22px;
+}
+.item-card .item-header { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.item-name { font-size: 17px; font-weight: 700; color: #e4e6e8; line-height: 1.3; max-height: 2.6em; overflow: hidden; text-shadow: 0 0 1px rgba(0,0,0,0.5); }
+.item-loyalty {
+    font-size: 13px;
+    color: #b0b4b8;
+    background: #1a1c1e;
+    padding: 4px 8px;
+    border: 1px solid #25282c;
+    font-weight: 700;
+}
+.item-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: #8fc44a;
+    font-family: 'Share Tech Mono', monospace;
+    margin-bottom: 8px;
+    text-shadow: 0 0 1px rgba(0,0,0,0.3);
+}
+.barter-items { font-size: 15px; color: #c4c8cc; margin-bottom: 8px; line-height: 1.4; font-weight: 500; }
+.item-stock { font-size: 15px; color: #a8acb0; font-weight: 600; }
+.item-actions { width: 100%; display: flex; gap: 8px; }
+.item-locked {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    color: #a0a4a8;
+    background: #151618;
+    border: 1px solid #25282c;
+}
+
+.btn {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: #1a1c1e;
+    border: 1px solid #25282c;
+    color: #c0c4c8;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.12s, color 0.12s;
+}
+.btn:hover { border-color: #2a3020; color: #7a9e3a; }
+.btn-buy, .eft-btn-buy { border-color: #2a3a20; color: #7a9e3a; }
+.btn-buy:hover { border-color: #3a5a20; color: #8ab83a; }
+.btn-barter, .eft-btn-deal { border-color: #3d3820; color: #c9a227; }
+.btn-barter:hover, .eft-btn-deal:hover { border-color: #c9a227; color: #d4b030; }
+.btn-sell, .eft-btn-sell { border-color: #3a2020; color: #8a5a5a; }
+.btn-sell:hover, .eft-btn-sell:hover { border-color: #5a3030; color: #9a6a6a; }
+
+/* Quests / Services */
+.eft-quests-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.eft-quests-title { font-size: 15px; color: #a8acb0; margin-bottom: 12px; letter-spacing: 0.1em; }
+.eft-quests-half { background: #111214; border: 1px solid #25282c; padding: 16px; }
+.quest-card {
+    background: #16181b;
+    border: 1px solid #1e2124;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+.quest-title { font-size: 16px; color: #d8dcde; margin-bottom: 6px; font-weight: 600; }
+.quest-description { font-size: 15px; color: #a0a4a8; margin-bottom: 8px; }
+.quest-objectives { font-size: 14px; color: #b0b4b8; margin-bottom: 6px; }
+.quest-rewards { font-size: 14px; color: #8fc44a; margin-bottom: 10px; font-weight: 600; }
+.quest-actions { margin-top: 12px; }
+.eft-services-wrap { flex: 1; overflow-y: auto; padding: 16px; }
+.eft-services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+.eft-service-card {
+    background: #141618;
+    border: 1px solid #1e2124;
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+}
+.eft-service-card:hover { border-color: #2a3020; }
+.eft-service-card i { font-size: 32px; color: #5a5d62; margin-bottom: 12px; }
+.eft-service-card h4 { font-size: 16px; color: #b8b8b8; margin-bottom: 6px; }
+.eft-service-card p { font-size: 14px; color: #909498; }
+
+/* Modal */
+.eft-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1100;
+    align-items: center;
+    justify-content: center;
+}
+.eft-modal.active { display: flex; }
+.eft-modal-box {
+    width: 460px;
+    max-width: 92vw;
+    background: #111214;
+    border: 1px solid #25282c;
+}
+.eft-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e2124;
+}
+.eft-modal-head h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #c9a227;
+    letter-spacing: 0.06em;
+}
+.eft-modal-close {
+    background: transparent;
+    border: 1px solid #25282c;
+    color: #6a6d72;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.eft-modal-close:hover { color: #c9a227; border-color: #3d3820; }
+.eft-modal-body { padding: 20px; }
+.eft-modal-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.eft-modal-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #16181b;
+    border: 1px solid #1e2124;
+    font-size: 15px;
+}
+.eft-modal-label { color: #909498; }
+.eft-modal-stat span:last-child { color: #d8dcde; font-weight: 600; }
+.eft-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.eft-qty-btn {
+    width: 42px;
+    height: 42px;
+    background: #16181b;
+    border: 1px solid #25282c;
+    color: #b0b4b8;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.eft-qty-btn:hover { border-color: #c9a227; color: #c9a227; }
+#itemQuantity {
+    width: 72px;
+    height: 42px;
+    background: #16181b;
+    border: 1px solid #25282c;
+    color: #b8b8b8;
+    text-align: center;
+    font-size: 18px;
+    font-family: 'Share Tech Mono', monospace;
+}
+.eft-modal-btns { display: flex; gap: 12px; }
+.eft-modal-btn {
+    flex: 1;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 1px solid #25282c;
+    background: #16181b;
+    color: #c0c4c8;
+    cursor: pointer;
+    font-family: inherit;
+}
+.eft-modal-btn:hover { border-color: #2a3020; color: #7a9e3a; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0f1012; }
+::-webkit-scrollbar-thumb { background: #25282c; }
+::-webkit-scrollbar-thumb:hover { background: #2a2e32; }
+
+/* Simple notification – bottom only, same style as menu */
+.notify-simple {
+    display: none !important;
+    position: fixed !important;
+    left: 50% !important;
+    bottom: 18% !important;
+    transform: translateX(-50%) !important;
+    min-width: 300px;
+    max-width: 85%;
+    padding: 18px 24px;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+    color: #e0e0e0;
+    z-index: 2147483647 !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    pointer-events: none;
+    background: rgba(25, 25, 25, 0.95);
+    border: 1px solid #333;
+}
+.notify-simple.show {
+    display: block !important;
+    animation: notifySimpleIn 0.3s ease;
+}
+.notify-simple.success { border-left: 4px solid #7a9e3a; color: #c8e6c9; }
+.notify-simple.error   { border-left: 4px solid #8a5a5a; color: #ffcdd2; }
+.notify-simple.info    { border-left: 4px solid #4a6a9e; color: #bbdefb; }
+@keyframes notifySimpleIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Notifications – custom NUI so they appear on top of the trader menu */
+.nui-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 14px 20px;
+    border: 1px solid #25282c;
+    background: #111214;
+    color: #d8dcde;
+    font-size: 17px;
+    font-weight: 500;
+    z-index: 99999;
+    max-width: 360px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.nui-notification-info { border-left: 3px solid #4a6a9e; }
+.nui-notification-success { border-left: 3px solid #7a9e3a; }
+.nui-notification-error { border-left: 3px solid #8a5a5a; }
+
+/* Transaction (buy/sell) – bottom center, bit above bottom */
+.nui-notification-transaction {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: 18%;
+    transform: translateX(-50%);
+    min-width: 240px;
+    text-align: center;
+}

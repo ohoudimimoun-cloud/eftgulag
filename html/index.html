@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRADING</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="trader-container" class="container eft-layout">
+        <!-- Left: Contacts list -->
+        <aside class="eft-sidebar">
+            <div class="eft-sidebar-head">
+                <span class="eft-sidebar-title">CONTACTS</span>
+                <button type="button" class="eft-btn-close" id="btnCloseTrader" title="Close (ESC)"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="eft-trader-list" id="traderList"></div>
+        </aside>
+
+        <!-- Main: content -->
+        <main class="eft-main">
+            <!-- Trader name + loyalty row (+ player stats) -->
+            <div class="eft-trader-row">
+                <div class="eft-trader-portrait-wrap">
+                    <img id="traderPortrait" class="eft-trader-portrait" src="" alt="">
+                </div>
+                <div class="eft-trader-info">
+                    <h1 class="eft-trader-name" id="traderName">—</h1>
+                    <p class="eft-trader-desc" id="traderDescription">Select contact</p>
+                    <div class="eft-player-stats-inline">
+                        <span class="eft-stat"><span class="eft-stat-label">$</span> <span id="eftPlayerCash">0</span></span>
+                        <span class="eft-stat attitude">Attitude: <span id="eftRep">0.00</span></span>
+                        <span class="eft-stat spent"><span id="eftSpent">0</span> spent</span>
+                    </div>
+                </div>
+                <div class="eft-loyalty-row">
+                    <div class="eft-loyalty-tiers-wrap">
+                        <span class="eft-loyalty-label">Loyalty</span>
+                        <div class="eft-loyalty-tiers" id="eftLoyaltyTiers">
+                            <span class="eft-tier active" data-tier="1">I</span>
+                            <span class="eft-tier" data-tier="2">II</span>
+                            <span class="eft-tier" data-tier="3">III</span>
+                            <span class="eft-tier" data-tier="4">IV</span>
+                        </div>
+                    </div>
+                    <div class="eft-rep-bar-wrap">
+                        <div class="eft-rep-bar"><div class="eft-rep-fill" id="repFill"></div></div>
+                        <span class="eft-rep-text" id="repText">0.00 / 0.20</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUY / SELL / TASKS -->
+            <div class="eft-actions">
+                <button type="button" class="eft-action-btn active" data-tab="buy">BUY</button>
+                <button type="button" class="eft-action-btn" data-tab="sell">SELL</button>
+                <button type="button" class="eft-action-btn" data-tab="quests">TASKS</button>
+            </div>
+
+            <!-- Content: SHOWCASE + STASH area -->
+            <div class="eft-content-wrap">
+                <section class="eft-showcase-section">
+                    <div class="eft-panel-head">
+                        <span class="eft-panel-title" id="eftPanelTitle">SHOWCASE</span>
+                        <div class="eft-panel-actions">
+                            <span class="eft-refresh" id="eftRefreshLabel">Refresh</span>
+                            <div class="eft-search-wrap">
+                                <input type="text" id="buySearch" class="eft-search" placeholder="Filter...">
+                                <i class="fas fa-search eft-search-icon"></i>
+                            </div>
+                            <input type="text" id="sellSearch" class="eft-search eft-search-sell" placeholder="Filter..." style="display:none">
+                        </div>
+                    </div>
+                    <div class="eft-items-grid" id="buyItemsGrid"></div>
+                    <div class="eft-items-grid" id="sellItemsGrid" style="display:none"></div>
+                    <div class="eft-quests-wrap" id="questsTab" style="display:none">
+                        <div class="eft-quests-half">
+                            <h3 class="eft-quests-title">ACTIVE</h3>
+                            <div id="activeQuestsList"></div>
+                        </div>
+                        <div class="eft-quests-half">
+                            <h3 class="eft-quests-title">AVAILABLE</h3>
+                            <div id="availableQuestsList"></div>
+                        </div>
+                    </div>
+                </section>
+                <aside class="eft-stash-section">
+                    <div class="eft-panel-head">
+                        <span class="eft-panel-title">STASH</span>
+                    </div>
+                    <div class="eft-stash-grid" id="eftStashGrid"></div>
+                </aside>
+            </div>
+            <div class="eft-tip-bar" id="eftTipBar"></div>
+        </main>
+
+        <!-- Modal -->
+        <div id="itemModal" class="eft-modal">
+            <div class="eft-modal-box">
+                <div class="eft-modal-head">
+                    <h2 id="modalItemName"></h2>
+                    <button type="button" class="eft-modal-close close-modal">&times;</button>
+                </div>
+                <div class="eft-modal-body">
+                    <div class="eft-modal-stats">
+                        <div class="eft-modal-stat"><span class="eft-modal-label">Buy</span><span id="modalBuyPrice"></span></div>
+                        <div class="eft-modal-stat"><span class="eft-modal-label">Sell</span><span id="modalSellPrice"></span></div>
+                        <div class="eft-modal-stat"><span class="eft-modal-label">Stock</span><span id="modalStock"></span></div>
+                        <div class="eft-modal-stat"><span class="eft-modal-label">Level</span><span id="modalLoyalty"></span></div>
+                    </div>
+                    <div class="eft-qty-row">
+                        <button type="button" class="eft-qty-btn" id="decreaseQty">−</button>
+                        <input type="number" id="itemQuantity" value="1" min="1">
+                        <button type="button" class="eft-qty-btn" id="increaseQty">+</button>
+                    </div>
+                    <div class="eft-modal-btns">
+                        <button type="button" class="eft-modal-btn eft-btn-buy" id="modalBuyBtn">BUY</button>
+                        <button type="button" class="eft-modal-btn eft-btn-sell" id="modalSellBtn">SELL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="notify-simple" class="notify-simple" aria-live="polite"></div>
+    <script src="script.js"></script>
+</body>
+</html>
